@@ -62,6 +62,7 @@ deploys, TTL extensions and restores. Fee-bump envelopes are unwrapped.
 git clone https://github.com/gideononiru/txlens && cd txlens
 npm install && npm run build && npm link   # puts `txlens` on your PATH
 
+txlens --version                       # print the installed version (-v)
 txlens <base64-xdr>                    # mainnet passphrase by default
 txlens <base64-xdr> --testnet
 txlens <base64-xdr> --network "My Network ; 2026"

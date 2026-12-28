@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { Account, Keypair, Networks, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 import { describe, expect, it } from "vitest";
 import { run } from "./cli.js";
@@ -45,6 +46,20 @@ describe("cli", () => {
     const { code, output } = await cli(["garbage"]);
     expect(code).toBe(1);
     expect(output).toMatch(/^error:/);
+  });
+
+  it.each(["--version", "-v"])("prints the package version for %s", async (flag) => {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    expect(await cli([flag])).toEqual({ code: 0, output: pkg.version });
+  });
+
+  it.each(["--unknown", "--network"])("reports invalid arguments with usage for %s", async (flag) => {
+    const { code, output } = await cli([flag]);
+    expect(code).toBe(1);
+    expect(output.split("\n")[0]).toContain(flag);
+    expect(output).toMatch(/^error: [^\n]+\ntxlens/);
+    expect(output).toContain("Usage:");
+    expect(output).not.toContain("ERR_PARSE_ARGS");
   });
 
   it("prints help", async () => {

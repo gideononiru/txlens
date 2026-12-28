@@ -9,27 +9,48 @@ Usage:
   txlens <base64-xdr> [--testnet | --network "<passphrase>"] [--json]
   txlens --file tx.xdr [--testnet]     read the envelope from a file ("-" = stdin)
   echo <base64-xdr> | txlens [--testnet]
+  txlens --version, -v                print the package version
 
 Exit codes: 0 ok, 1 invalid input, 2 contains a "danger" finding.`;
 
-export async function run(
-  argv: string[],
-  out: (line: string) => void = console.log,
-  readStdin: () => Promise<string> = readAllStdin,
-): Promise<number> {
-  const { values, positionals } = parseArgs({
+function parseOptions(argv: string[]) {
+  return parseArgs({
     args: argv,
     options: {
       testnet: { type: "boolean", default: false },
       network: { type: "string" },
       json: { type: "boolean", default: false },
       file: { type: "string", short: "f" },
+      version: { type: "boolean", short: "v" },
       help: { type: "boolean", short: "h", default: false },
     },
     allowPositionals: true,
   });
+}
+
+export async function run(
+  argv: string[],
+  out: (line: string) => void = console.log,
+  readStdin: () => Promise<string> = readAllStdin,
+): Promise<number> {
+  let parsed;
+  try {
+    parsed = parseOptions(argv);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    out(`error: ${message.split("\n")[0]}`);
+    out(HELP);
+    return 1;
+  }
+  const { values, positionals } = parsed;
   if (values.help) {
     out(HELP);
+    return 0;
+  }
+
+  if (values.version) {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    out(pkg.version);
     return 0;
   }
 
